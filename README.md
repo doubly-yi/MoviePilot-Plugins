@@ -1,14 +1,14 @@
 # MoviePilot-Plugins
 
-Doubly 的 MoviePilot 第三方插件仓库，提供下载器种子管理、bp PULSE 多账号签到和 Dicar 插件。当前插件面向 **MoviePilot V2**。
+doubly-yi 的 MoviePilot 第三方插件仓库，提供下载器种子管理、bp PULSE 多账号签到和 Dicar 插件。插件面向 **MoviePilot V2.15.6 及以上版本，兼容 V3**。
 
 ## 插件一览
 
 | 插件 | 当前版本 | 主要功能 | 适用环境 |
 | --- | --- | --- | --- |
-| [BT种子管理](#bt种子管理) | 0.0.2 | 添加种子标签、设置上传限速、分享率达到阈值时暂停做种 | MoviePilot V2、qBittorrent |
-| [bp PULSE 签到](#bp-pulse-签到) | 1.0.3 | 多账号签到、短信登录、礼包领取、常用站点空闲枪数与优惠券汇总 | MoviePilot v2.15.6 及以上的 V2 版本 |
-| [Dicar](#dicar) | 1.0.1 | 签到插件，支持定时签到、积分余额查询和签到日历。 | MoviePilot v2.15.6 及以上的 V2 版本 |
+| [BT种子管理](#bt种子管理) | 0.0.2 | 添加种子标签、设置上传限速、分享率达到阈值时暂停做种 | MoviePilot V2.15.6 及以上（含 V3）、qBittorrent |
+| [bp PULSE 签到](#bp-pulse-签到) | 1.0.3 | 多账号签到、短信登录、礼包领取、常用站点空闲枪数与优惠券汇总 | MoviePilot V2.15.6 及以上（含 V3） |
+| [Dicar](#dicar) | 1.0.2 | 签到插件，支持定时签到、积分余额查询和签到日历。 | MoviePilot V2.15.6 及以上（含 V3） |
 
 ## 安装
 

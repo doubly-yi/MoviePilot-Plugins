@@ -20,8 +20,8 @@
         "icon": "https://raw.githubusercontent.com/doubly-yi/MoviePilot-Plugins/main/icons/BpPulseSignin.ico",
         "author": "doubly-yi",
         "level": 1,
-        "system_version": ">=2.15.6,<3",
-        "v3": false,
+        "system_version": ">=2.15.6",
+        "v3": true,
         "history": {
             "v1.0.3": "本站适用优惠券改为直接采用官方按站点查询结果，修复无站点名单的签到券漏计；移除本地站点范围推断，保留全部未使用券查看及查询失败缓存。",
             "v1.0.2": "新增按账号控制自动领奖、手动领取全部奖励及奖励详情；调整领奖入口至详情弹窗，区分已完成、已发放和未完成状态；定时签到结果按账号分段聚合通知。",
@@ -37,8 +37,8 @@
         "icon": "signin.png",
         "author": "doubly-yi",
         "level": 1,
-        "system_version": ">=2.15.6,<3",
-        "v3": false,
+        "system_version": ">=2.15.6",
+        "v3": true,
         "history": {
             "v1.0.2": "签到时 Token 明确失效后自动重新登录并重试一次，普通错误及看板查询不触发重登。",
             "v1.0.1": "优化签到日历布局与日期状态，统一福利积分配色，适配窄屏和深色主题。",
