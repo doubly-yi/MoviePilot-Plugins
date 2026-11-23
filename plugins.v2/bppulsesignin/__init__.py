@@ -25,7 +25,7 @@ class BpPulseSignin(_PluginBase):
     plugin_name = "bp PULSE 签到"
     plugin_desc = "多账号签到、短信登录、常用站点优惠券汇总与空闲枪数查询。"
     plugin_icon = "https://raw.githubusercontent.com/doubly-yi/MoviePilot-Plugins/main/icons/BpPulseSignin.ico"
-    plugin_version = "1.0.3"
+    plugin_version = "1.0.4"
     plugin_author = "doubly-yi"
     author_url = "https://github.com/doubly-yi"
     plugin_config_prefix = "bppulsesignin_"
@@ -494,9 +494,22 @@ class BpPulseSignin(_PluginBase):
             return
         sections = []
         for result in visible:
-            detail = result["message"].replace("；本月累计", " · 本月累计").replace("；", "\n")
-            sections.append(f"【{result['name']}】\n{detail}")
-        text = "\n\n".join(sections)
+            name = " ".join(result["name"].splitlines())
+            parts = []
+            for part in " ".join(result["message"].splitlines()).split("；"):
+                if part == "自动领奖已关闭":
+                    continue
+                count = re.fullmatch(r"本月累计 (\d+) 天", part)
+                if count:
+                    part = f"本月连续签到{count[1]}天"
+                parts.append(part)
+            marker = ""
+            if result["status"] in ("error", "expired"):
+                marker = "❌"
+            elif parts and parts[0] == "签到成功":
+                marker = "✅"
+            sections.append(f"【{name}】{marker}" + "，".join(parts))
+        text = "\n".join(sections)
         if any(r.get("login_reminder") for r in visible):
             text += "\n\n请打开插件，点击对应账号的“登录”获取验证码。"
         try:
@@ -553,7 +566,7 @@ class BpPulseSignin(_PluginBase):
                 if expired:
                     name += f"（{account['phone'][:3]}****{account['phone'][-4:]}）"
                 notifications.append({"id": account_id, "revision": account["revision"],
-                                      "name": name, "message": account["message"],
+                                      "name": name, "message": account["message"], "status": account["status"],
                                       "login_reminder": expired and not account.get("expired_notified")})
             elif self._notify and account["status"] != "expired":
                 try:
@@ -619,10 +632,11 @@ class BpPulseSignin(_PluginBase):
                     self._check_in(account_id, notifications=notifications)
                 except BPError as exc:
                     logger.warning(f"bp PULSE [{account_id[:8]}]：{exc}")
-                    notifications.append({"name": name, "message": str(exc)})
+                    notifications.append({"name": name, "status": "error", "message": str(exc)})
                 except Exception as exc:
                     logger.error(f"bp PULSE [{account_id[:8]}] 签到失败：{type(exc).__name__}")
-                    notifications.append({"name": name, "message": "签到处理失败，请查看插件日志"})
+                    notifications.append({"name": name, "status": "error",
+                                          "message": "签到处理失败，请查看插件日志"})
             self._send_batch_notification(notifications)
         finally:
             self._batch_lock.release()
