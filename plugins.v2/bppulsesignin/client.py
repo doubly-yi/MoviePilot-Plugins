@@ -136,9 +136,9 @@ class BPClient:
                             {"authSignInFlag": True}, token)
         signed = data.get("signInFlag") is True
         lines = ["签到成功" if signed else "签到请求已处理（可能今日已签到）"]
-        count = data.get("totalSignInCount")
-        if isinstance(count, (int, float)):
-            lines.append(f"本月累计 {count} 天")
+        count = self._monthly_streak(data)
+        if count:
+            lines.append(f"本月连续签到{count}天")
         if not auto_claim:
             lines.append("自动领奖已关闭")
             return {"status": "success" if signed else "processed", "message": "；".join(lines)}
@@ -150,6 +150,22 @@ class BPClient:
             lines.append("礼包领取失败，下次签到时重试")
             return {"status": "warning", "message": "；".join(lines)}
         return {"status": "success" if signed else "processed", "message": "；".join(lines)}
+
+    @staticmethod
+    def _monthly_streak(data: dict) -> int:
+        today = data.get("dayOfMonth")
+        days = data.get("dayList")
+        if type(today) is not int or not isinstance(days, list) or not 1 <= today <= min(31, len(days)):
+            return 0
+        # dayList 从本月 1 日开始，1 表示已签到，0 表示未签到。
+        count = 0
+        for signed in reversed(days[:today]):
+            if type(signed) is not int or signed not in (0, 1):
+                return 0
+            if signed == 0:
+                break
+            count += 1
+        return count
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):

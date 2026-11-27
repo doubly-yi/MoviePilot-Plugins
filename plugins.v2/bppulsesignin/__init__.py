@@ -25,7 +25,7 @@ class BpPulseSignin(_PluginBase):
     plugin_name = "bp PULSE 签到"
     plugin_desc = "多账号签到、短信登录、常用站点优惠券汇总与空闲枪数查询。"
     plugin_icon = "https://raw.githubusercontent.com/doubly-yi/MoviePilot-Plugins/main/icons/BpPulseSignin.ico"
-    plugin_version = "1.0.4"
+    plugin_version = "1.0.5"
     plugin_author = "doubly-yi"
     author_url = "https://github.com/doubly-yi"
     plugin_config_prefix = "bppulsesignin_"
@@ -499,9 +499,6 @@ class BpPulseSignin(_PluginBase):
             for part in " ".join(result["message"].splitlines()).split("；"):
                 if part == "自动领奖已关闭":
                     continue
-                count = re.fullmatch(r"本月累计 (\d+) 天", part)
-                if count:
-                    part = f"本月连续签到{count[1]}天"
                 parts.append(part)
             marker = ""
             if result["status"] in ("error", "expired"):
