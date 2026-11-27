@@ -9,7 +9,7 @@ PLUGIN = Path(__file__).resolve().parents[1]
 ROOT = PLUGIN.parent.parent
 metadata = json.loads((ROOT / 'package.v2.json').read_text(encoding='utf-8'))['BpPulseSignin']
 version = metadata['version']
-assert re.fullmatch(r'\d+\.\d+\.\d+', version), '版本号格式错误'
+assert re.fullmatch(r'\d+\.\d+\.\d+(?:\.\d+)?', version), '版本号格式错误'
 source = ast.parse((PLUGIN / '__init__.py').read_text(encoding='utf-8'))
 cls = next(n for n in source.body if isinstance(n, ast.ClassDef) and n.name == 'BpPulseSignin')
 code_version = next(ast.literal_eval(n.value) for n in cls.body if isinstance(n, ast.Assign)
