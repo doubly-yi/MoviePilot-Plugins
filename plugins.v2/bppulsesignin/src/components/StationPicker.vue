@@ -1,4 +1,5 @@
 <script setup>
+import DialogTitle from './DialogTitle.vue'
 import { ref } from 'vue'
 const props = defineProps({ modelValue: Object, request: Function })
 const emit = defineEmits(['update:modelValue'])
@@ -34,8 +35,8 @@ function select(item) {
     <div v-if="modelValue" class="bp-selected"><div><strong>{{ modelValue.name }}</strong><p>{{ modelValue.address }}</p></div><VBtn variant="text" size="small" @click="emit('update:modelValue', null)">清除</VBtn></div>
     <p v-else class="bp-picker-hint">选择常去的站点，在看板查看空闲枪数及各账号适用的优惠券。</p>
     <p class="bp-picker-hint">所有账号共用；选择后点击下方“保存”生效。</p>
-    <VDialog v-model="open" max-width="620">
-      <VCard class="bp-search-dialog"><VCardTitle>选择常用充电站</VCardTitle><VCardText>
+    <VDialog scrollable v-model="open" max-width="620">
+      <VCard class="bp-search-dialog"><DialogTitle @close="open = false">选择常用充电站</DialogTitle><VCardText>
         <p class="bp-picker-hint mb-4">使用已登录账号查询，输入站名关键词即可。</p>
         <div class="bp-search-input"><VTextField v-model="keyword" label="站点关键词" placeholder="输入站点名称" maxlength="50" variant="outlined" density="comfortable" hide-details :disabled="busy" @keyup.enter="search()"/><VBtn color="primary" :loading="busy" @click="search()">搜索</VBtn></div>
         <VAlert v-if="error" type="error" variant="tonal" class="mt-4">{{ error }}</VAlert>
@@ -43,7 +44,7 @@ function select(item) {
         <div class="bp-search-results"><button v-for="item in items" :key="item.id" type="button" :disabled="busy" @click="select(item)"><strong>{{ item.name }}</strong><span>{{ item.address || '暂无地址' }}</span></button></div>
         <p v-if="searched && !items.length && !error && !busy" class="bp-picker-hint">没有找到站点，请尝试更短的关键词。</p>
         <div v-if="total > 10" class="bp-search-pages"><VBtn variant="text" :disabled="busy || page === 1" @click="search(page - 1)">上一页</VBtn><span>第 {{ page }} 页</span><VBtn variant="text" :disabled="busy || page * 10 >= total" @click="search(page + 1)">下一页</VBtn></div>
-      </VCardText><VCardActions><VSpacer/><VBtn @click="open = false">取消</VBtn></VCardActions></VCard>
+      </VCardText></VCard>
     </VDialog>
   </div>
 </template>

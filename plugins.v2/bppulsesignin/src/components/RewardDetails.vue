@@ -1,4 +1,5 @@
 <script setup>
+import DialogTitle from './DialogTitle.vue'
 import { computed, ref } from 'vue'
 const props = defineProps({ account: Object, request: Function, claim: Function, busy: Boolean })
 const emit = defineEmits(['updated'])
@@ -30,8 +31,8 @@ function show() { open.value = true; claimNotice.value = null; refresh() }
 
 <template>
   <VBtn size="small" variant="text" color="primary" @click="show">奖励详情</VBtn>
-  <VDialog v-model="open" max-width="620">
-    <VCard class="bp-reward-dialog"><VCardTitle>签到奖励 · {{ account.name }}</VCardTitle><VCardText>
+  <VDialog scrollable v-model="open" max-width="620">
+    <VCard class="bp-reward-dialog"><DialogTitle @close="open = false">签到奖励 · {{ account.name }}</DialogTitle><VCardText>
       <div class="bp-reward-header"><span>更新：{{ when }}</span><VBtn size="small" variant="text" color="primary" :loading="loading" :disabled="busy || claiming" @click="refresh">刷新奖励</VBtn></div>
       <p class="bp-reward-hint">奖励状态以 bp 返回为准。查看和刷新不会签到或领奖。</p>
       <p v-if="pendingCount && !account.reward_error" class="bp-reward-hint">已完成未领取 {{ pendingCount }} 项</p>
@@ -42,7 +43,7 @@ function show() { open.value = true; claimNotice.value = null; refresh() }
         <p>{{ r.description }}</p><p class="bp-reward-hint">进度 {{ r.progress ?? '—' }} / {{ r.target ?? '—' }}</p>
       </div>
       <p v-if="account.reward_updated && !account.rewards?.length" class="bp-reward-hint mt-4">本次查询未返回奖励任务。</p>
-    </VCardText><VCardActions><VBtn @click="open = false">关闭</VBtn><VSpacer/><VBtn color="primary" variant="flat" :loading="claiming" :disabled="busy || loading || !account.has_token || account.auth_status === 'expired'" @click="claimAll">领取全部奖励</VBtn></VCardActions></VCard>
+    </VCardText><VCardActions><VSpacer/><VBtn color="primary" variant="flat" :loading="claiming" :disabled="busy || loading || !account.has_token || account.auth_status === 'expired'" @click="claimAll">领取全部奖励</VBtn></VCardActions></VCard>
   </VDialog>
 </template>
 

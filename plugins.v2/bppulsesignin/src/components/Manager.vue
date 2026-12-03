@@ -1,4 +1,5 @@
 <script setup>
+import DialogTitle from './DialogTitle.vue'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import StationPicker from './StationPicker.vue'
 import ChargingBoard from './ChargingBoard.vue'
@@ -214,8 +215,8 @@ onMounted(refresh)
       </div>
       <div class="bp-config-footer"><VBtn variant="tonal" color="info" :disabled="saving" @click="emit('switch')">查看数据</VBtn><VBtn color="primary" variant="flat" :loading="saving" :disabled="!loaded" @click="saveSettings">保存</VBtn></div>
     </template>
-    <VDialog :model-value="!!editor" max-width="520" persistent>
-      <VCard v-if="editor" class="bp-dialog"><VCardTitle>{{ editor.id ? '编辑账号' : '添加账号' }}</VCardTitle><VCardText>
+    <VDialog scrollable :model-value="!!editor" max-width="520" persistent>
+      <VCard v-if="editor" class="bp-dialog"><DialogTitle :disabled="editing" @close="editor = null">{{ editor.id ? '编辑账号' : '添加账号' }}</DialogTitle><VCardText>
         <VAlert v-if="editorError" type="error" variant="tonal" class="mb-4">{{ editorError }}</VAlert>
         <VTextField v-model="editor.name" label="账号名称" placeholder="例如：我的账号" maxlength="40" variant="outlined" class="mb-2" />
         <VTextField v-model="editor.phone" label="手机号" type="tel" autocomplete="off" maxlength="11" variant="outlined" class="mb-2" />
@@ -224,26 +225,26 @@ onMounted(refresh)
         <VSwitch v-model="editor.enabled" color="primary" label="参与定时签到" hide-details />
         <VSwitch v-model="editor.auto_claim" color="primary" label="签到后自动领取奖励" hide-details />
         <p class="bp-hint">关闭后，手动和定时签到均不主动领奖；可在“奖励详情”中点击“领取全部奖励”。</p>
-      </VCardText><VCardActions><VSpacer/><VBtn :disabled="editing" @click="editor = null">取消</VBtn><VBtn color="primary" variant="flat" :loading="editing" @click="saveAccount">保存账号</VBtn></VCardActions></VCard>
+      </VCardText><VCardActions><VSpacer/><VBtn color="primary" variant="flat" :loading="editing" @click="saveAccount">保存账号</VBtn></VCardActions></VCard>
     </VDialog>
-    <VDialog :model-value="!!loginTarget" max-width="480" persistent>
-      <VCard v-if="loginTarget" class="bp-dialog"><VCardTitle>短信登录 · {{ loginTarget.name }}</VCardTitle><VCardText>
+    <VDialog scrollable :model-value="!!loginTarget" max-width="480" persistent>
+      <VCard v-if="loginTarget" class="bp-dialog"><DialogTitle :disabled="busy[loginTarget.id]" @close="closeLogin">短信登录 · {{ loginTarget.name }}</DialogTitle><VCardText>
         <p class="mb-4">验证码发送至 {{ loginTarget.phone.slice(0,3) }}****{{ loginTarget.phone.slice(-4) }}</p>
         <VAlert v-if="loginError" type="error" variant="tonal" class="mb-4">{{ loginError }}</VAlert>
         <VAlert v-else-if="loginHint" type="info" variant="tonal" class="mb-4">{{ loginHint }}</VAlert>
         <VProgressLinear v-if="busy[loginTarget.id]" indeterminate color="primary" class="mb-4" />
         <VTextField v-model="code" label="短信验证码" inputmode="numeric" autocomplete="one-time-code" maxlength="8" variant="outlined" :disabled="busy[loginTarget.id]" @keyup.enter="verify" />
         <VBtn variant="text" size="small" :disabled="busy[loginTarget.id] || waitSeconds > 0" @click="sendCode">{{ waitSeconds > 0 ? `${waitSeconds} 秒后可重新发送` : '重新发送验证码' }}</VBtn>
-      </VCardText><VCardActions><VBtn :disabled="busy[loginTarget.id]" @click="closeLogin">取消</VBtn><VSpacer/><VBtn color="primary" variant="flat" :loading="busy[loginTarget.id]" :disabled="!codeValid" @click="verify">验证并登录</VBtn></VCardActions></VCard>
+      </VCardText><VCardActions><VSpacer/><VBtn color="primary" variant="flat" :loading="busy[loginTarget.id]" :disabled="!codeValid" @click="verify">验证并登录</VBtn></VCardActions></VCard>
     </VDialog>
-    <VDialog :model-value="!!removeTarget" max-width="420" persistent><VCard v-if="removeTarget" class="bp-dialog"><VCardTitle>删除账号</VCardTitle><VCardText>确定删除“{{ removeTarget.name }}”？该账号的登录信息和签到记录将一并移除。</VCardText><VCardActions><VSpacer/><VBtn :disabled="busy[removeTarget.id]" @click="removeTarget = null">取消</VBtn><VBtn color="error" :loading="busy[removeTarget.id]" @click="deleteAccount">确认删除</VBtn></VCardActions></VCard></VDialog>
+    <VDialog scrollable :model-value="!!removeTarget" max-width="420" persistent><VCard v-if="removeTarget" class="bp-dialog"><DialogTitle :disabled="busy[removeTarget.id]" @close="removeTarget = null">删除账号</DialogTitle><VCardText>确定删除“{{ removeTarget.name }}”？该账号的登录信息和签到记录将一并移除。</VCardText><VCardActions><VSpacer/><VBtn color="error" :loading="busy[removeTarget.id]" @click="deleteAccount">确认删除</VBtn></VCardActions></VCard></VDialog>
   </div>
 </template>
 
 <style scoped>
 .bp-manager{padding:20px;max-width:1200px;margin:0 auto;color:rgb(var(--v-theme-on-surface));font-size:14px}
 .bp-header,.bp-section-title,.bp-account-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.bp-header{margin-bottom:28px}.bp-header-actions{display:flex;align-items:center;gap:4px}.bp-close{color:rgba(var(--v-theme-on-surface),.6)}.bp-manager h2{font-size:18px;font-weight:600}.bp-manager h3{font-size:15px;font-weight:600}.bp-hint,.bp-phone{font-size:12px;opacity:.65;margin:4px 0 0}
+.bp-header{position:sticky;top:0;z-index:2;background:rgb(var(--v-theme-surface));padding-block:8px;margin-bottom:28px}.bp-header-actions{display:flex;align-items:center;gap:4px}.bp-close{color:rgba(var(--v-theme-on-surface),.6)}.bp-manager h2{font-size:18px;font-weight:600}.bp-manager h3{font-size:15px;font-weight:600}.bp-hint,.bp-phone{font-size:12px;opacity:.65;margin:4px 0 0}
 .bp-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:24px}.bp-summary>div{background:rgba(var(--v-theme-on-surface),.025);border-left:2px solid rgba(var(--v-theme-primary),.35);padding:12px 16px;border-radius:10px;display:flex;flex-direction:column;gap:4px}.bp-summary span{opacity:.65;font-size:12px}.bp-summary strong{font-size:24px;font-weight:600}.bp-success,.bp-state-success{color:rgb(var(--v-theme-success))}.bp-attention,.bp-state-expired,.bp-state-warning{color:rgb(var(--v-theme-warning))}.bp-state-error{color:rgb(var(--v-theme-error))}
 .bp-status-table{border:1px solid rgba(var(--v-theme-on-surface),.12);border-radius:10px}.bp-status-table th{white-space:nowrap}.bp-status-table td{padding-top:12px!important;padding-bottom:12px!important}.bp-status-table td:first-child{min-width:140px}.bp-status-table td:nth-child(4){min-width:170px;font-size:12px}.bp-date{min-width:140px;font-size:12px;opacity:.7}.bp-row-actions{display:flex;justify-content:flex-end;gap:4px}.bp-board-footer{display:flex;justify-content:flex-end;margin-top:24px;position:sticky;bottom:16px}.bp-gear{width:20px;height:20px;margin-right:8px}
 .bp-config-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:24px}.bp-accounts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.bp-account{border-color:rgba(var(--v-theme-on-surface),.12);border-radius:12px}.bp-account-actions{gap:6px;margin-top:16px}.bp-empty{text-align:center;border:1px dashed rgba(var(--v-theme-on-surface),.2);border-radius:12px;padding:36px 16px}.bp-empty p{opacity:.6;margin:8px 0 20px}.bp-dialog{padding:12px;border-radius:16px}.bp-phone{font-variant-numeric:tabular-nums}.bp-config-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:24px;padding:0;background:transparent}
